@@ -129,19 +129,27 @@ pub(super) enum MotionStep {
 }
 
 pub(super) fn phase_of(d: &Dispatched) -> Option<(u32, u32)> {
-    if d.render.contains(&0) {
+    phase_at(d.render, d.upscale, d.jitter)
+}
+
+fn phase_at(render: [u32; 2], output: [u32; 2], jitter: [f32; 2]) -> Option<(u32, u32)> {
+    if render.contains(&0) {
         return None;
     }
-    let phases = if d.render == d.upscale {
+    let phases = if render == output {
         8
-    } else if d.render.map(|v| u64::from(v) * 3) == d.upscale.map(|v| u64::from(v) * 2) {
+    } else if render.map(|v| u64::from(v) * 3) == output.map(|v| u64::from(v) * 2) {
         18
+    } else if render.map(|v| u64::from(v) * 2) == output.map(u64::from) {
+        // DLSS Performance uses 32 consecutive R2 samples, including phase 0.
+        // Keep rejecting unverified scales and non-matching jitter sequences.
+        32
     } else {
         return None;
     };
     let phase = (0..phases).find(|&i| {
         let at = |step: f32| 0.5 - step.mul_add(i as f32, 0.5).fract();
-        d.jitter
+        jitter
             == [
                 at(f32::from_bits(0x3f41_3fa9)),
                 at(f32::from_bits(0x3f11_e10d)),
@@ -149,6 +157,9 @@ pub(super) fn phase_of(d: &Dispatched) -> Option<(u32, u32)> {
     })?;
     Some((phase, phases))
 }
+
+#[cfg(test)]
+mod tests;
 
 impl Sample {
     pub(super) fn new(

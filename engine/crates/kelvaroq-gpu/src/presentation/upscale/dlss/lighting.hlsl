@@ -49,7 +49,7 @@ float resolve(int2 p, float3 rgb, float y, float z) {
     float2 q = p + v + jitterDelta;
     if (any(q < 0) || any(q > float2(size) - 1)) return y;
     float2 old = history[int2(floor(q + 0.5))];
-    if (!sameSurface(p, z, v, old.y) || !(abs(old.x - y) < y * 0.4)) return y;
+    if (!sameSurface(p, z, v, old.y)) return y;
 
     // Reject silhouettes, chromatic detail and coherent gradients. Only an
     // isolated luminance deviation on a locally uniform surface is eligible.
@@ -68,8 +68,25 @@ float resolve(int2 p, float3 rgb, float y, float z) {
     }
     float residual = abs(y - mean);
     if (hi - lo > 0.18 * mean || residual < 0.025 * mean || residual > 0.35 * mean) return y;
-    if (checkCamera != 0 && abs(old.x - mean) >= min(residual, 0.1 * mean)) return y;
-    return lerp(y, clamp(old.x, 0.9 * mean, 1.1 * mean), 0.625);
+    float previous = old.x;
+    if (checkCamera == 0) {
+        // Rounding a subpixel motion vector can alternate between two
+        // different brightnesses as the jitter phase advances. Interpolate
+        // only on a single surface, after the cheaper neighborhood rejects.
+        int2 a = int2(floor(q));
+        int2 b = min(a + 1, int2(size) - 1);
+        float2 h00 = history[a];
+        float2 h10 = history[int2(b.x, a.y)];
+        float2 h01 = history[int2(a.x, b.y)];
+        float2 h11 = history[b];
+        float4 depths = float4(h00.y, h10.y, h01.y, h11.y);
+        if (!all(abs(depths - z) < z * 0.02)) return y;
+        float2 f = frac(q);
+        previous = lerp(lerp(h00.x, h10.x, f.x), lerp(h01.x, h11.x, f.x), f.y);
+    }
+    if (!(abs(previous - y) < y * 0.4)) return y;
+    if (abs(previous - mean) >= min(residual, 0.1 * mean)) return y;
+    return lerp(y, previous, 0.625);
 }
 
 [numthreads(8,8,1)]
