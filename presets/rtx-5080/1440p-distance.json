@@ -1,0 +1,50 @@
+{
+  "format": "kelvaroq-preset",
+  "version": 1,
+  "name": "5080 远景优先 · 100% 视距",
+  "graphics_version": 1,
+  "settings": {
+    "upscaler": "dlss",
+    "dlss_mode": "performance",
+    "dlss_preset": "k",
+    "sharpen": 0.0,
+    "sharpen_dlss": 0.0,
+    "frame_generator": "dlss",
+    "frame_generation": "off",
+    "frame_generation_auto": false,
+    "frame_rate_cap": 120,
+    "frame_rate_cap_frames": "rendered",
+    "reflex": "on",
+    "ray_tracing_mode": "dxr",
+    "texture_detail": 0,
+    "vignette": false,
+    "depth_of_field": false,
+    "heat_haze": false,
+    "display": {
+      "height": 1440,
+      "mode": "borderless",
+      "hdr": "off",
+      "width": 2560
+    },
+    "title_settings": {
+      "resolution": "2560x1440",
+      "rt_directional_shadows": "medium",
+      "motion_blur": "off",
+      "frame_rate": "120",
+      "rt_local_shadows": "low",
+      "local_shadow_quality": "medium",
+      "rt_lod_light_shadows": "off",
+      "global_illumination_quality": "low",
+      "volumetrics_quality": "low",
+      "lighting_quality": "low",
+      "bvh_quality": "medium",
+      "directional_shadow_quality": "medium",
+      "water_quality": "low"
+    },
+    "anisotropic_filtering": "16",
+    "cpu_placement": "free",
+    "draw_distance": 100,
+    "traffic_density": 80,
+    "crowd_density": 80
+  }
+}
